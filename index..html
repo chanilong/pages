@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>詹氏家族樹｜詹昭乾・詹何葵</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wine: #6B1D2A;
+      --wine-dark: #4A121C;
+      --gold: #B89648;
+      --gold-light: #DFC484;
+      --paper: #FAF6EE;
+      --card-bg: #FFFDF9;
+      --ink: #2C221E;
+      --muted: #6E5D55;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(184, 150, 72, 0.08) 1px, transparent 0),
+        linear-gradient(to bottom, rgba(255, 253, 249, 0.7), rgba(244, 236, 222, 0.55));
+      background-size: 28px 28px, 100% 100%;
+      color: var(--ink);
+      font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', 'PMingLiU', serif;
+    }
+
+    /* 樹狀垂直與水平連線（Mobile-First 緊湊間距） */
+    .tree-children {
+      position: relative;
+      margin-left: 0.65rem;
+      padding-left: 0.85rem;
+    }
+
+    .tree-children::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 1.1rem;
+      width: 2px;
+      background-color: rgba(184, 150, 72, 0.55);
+    }
+
+    .tree-node {
+      position: relative;
+    }
+
+    .tree-node::before {
+      content: '';
+      position: absolute;
+      left: -0.85rem;
+      top: 1.2rem;
+      width: 0.78rem;
+      height: 2px;
+      background-color: rgba(184, 150, 72, 0.55);
+    }
+
+    .tree-node::after {
+      content: '';
+      position: absolute;
+      left: -0.92rem;
+      top: 1.03rem;
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 9999px;
+      background-color: var(--gold);
+    }
+
+    /* 平板與桌面版放寬樹狀縮排 */
+    @media (min-width: 640px) {
+      .tree-children {
+        margin-left: 1.15rem;
+        padding-left: 1.25rem;
+      }
+      .tree-node::before {
+        left: -1.25rem;
+        top: 1.15rem;
+        width: 1.15rem;
+      }
+      .tree-node::after {
+        left: -1.32rem;
+        top: 0.98rem;
+        width: 0.45rem;
+        height: 0.45rem;
+      }
+    }
+
+    /* 隱藏橫向滑動導覽列的捲軸 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 關鍵字搜尋高亮 */
+    mark.search-hit {
+      background-color: #FDE68A;
+      color: #4A121C;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
+      box-shadow: 0 0 0 1px rgba(184, 150, 72, 0.6);
+    }
+
+    /* 卡片展開/收合動畫 */
+    .branch-body {
+      transition: all 0.25s ease;
+    }
+    .branch-card.collapsed .branch-body {
+      display: none;
+    }
+    .branch-card.collapsed .chevron-icon {
+      transform: rotate(-90deg);
+    }
+
+    /* 隱藏不符搜尋的房別 */
+    .branch-card.filtered-out {
+      display: none;
+    }
+
+    /* 快速跳轉時保留 Sticky 工具列空間 */
+    .branch-card {
+      scroll-margin-top: 10.5rem;
+    }
+    @media (min-width: 640px) {
+      .branch-card {
+        scroll-margin-top: 8.5rem;
+      }
+    }
+
+    /* 列印樣式：取消分頁限制、隱藏工具列與導覽列、保留色調 */
+    @media print {
+      @page {
+        margin: 10mm;
+      }
+      body {
+        background: #FAF6EE !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .branch-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+      }
+      .branch-card.collapsed .branch-body {
+        display: block !important;
+      }
+      .branch-card.filtered-out {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-5 sm:py-8 px-3 sm:px-6 lg:px-8 pb-24 sm:pb-12">
+
+  <div class="max-w-4xl mx-auto">
+    <!-- 頂部標題區 -->
+    <header class="text-center mb-5 pb-4 sm:pb-6 border-b-2 border-[#B89648]/40">
+      <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs tracking-[0.22em] text-[#B89648] font-semibold uppercase mb-1.5">
+        <span>✦</span>
+        <span>世代傳承・家族譜系</span>
+        <span>✦</span>
+      </div>
+      <h1 class="font-serif-tc text-2xl sm:text-4xl font-black text-[#6B1D2A] tracking-[0.16em] mb-1.5">
+        詹氏家族樹
+      </h1>
+      <p class="text-xs sm:text-sm text-[#6E5D55]">
+        根節點世代（第 0 代）以下共九房・完整記錄所有中英文姓名與配偶關係
+      </p>
+    </header>
+
+    <!-- 互動工具列（Sticky 置頂，列印時自動隱藏） -->
+    <div class="no-print sticky top-2 z-20 mb-6 bg-[#FFFDF9]/95 backdrop-blur-md border border-[#B89648]/45 rounded-2xl p-2.5 sm:p-4 shadow-md space-y-2.5">
+      <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+        <!-- 關鍵字搜尋 -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-[#B89648] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="搜尋姓名（中文或英文，如：尹心儀、Emily）"
+            class="w-full min-h-[44px] pl-10 pr-10 py-2 text-sm bg-[#FAF6EE] border border-[#B89648]/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6B1D2A]/30 focus:border-[#6B1D2A] text-[#2C221E] placeholder:text-[#8E7D75]"
+          >
+          <button
+            id="clearSearchBtn"
+            type="button"
+            title="清除搜尋"
+            aria-label="清除搜尋"
+            class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-[#8E7D75] hover:text-[#6B1D2A] w-9 h-9 rounded-lg flex items-center justify-center"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- 功能按鈕群（手機版 3 等分整齊排列，點擊區 >= 44px） -->
+        <div class="grid grid-cols-3 sm:flex gap-2 justify-end">
+          <button
+            id="expandAllBtn"
+            type="button"
+            class="min-h-[44px] px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border border-[#B89648]/50 bg-[#FAF6EE] text-[#6B1D2A] active:bg-[#B89648]/25 hover:bg-[#B89648]/15 transition cursor-pointer"
+          >
+            全部展開
+          </button>
+          <button
+            id="collapseAllBtn"
+            type="button"
+            class="min-h-[44px] px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border border-[#B89648]/50 bg-[#FAF6EE] text-[#6B1D2A] active:bg-[#B89648]/25 hover:bg-[#B89648]/15 transition cursor-pointer"
+          >
+            全部收合
+          </button>
+          <button
+            id="printBtn"
+            type="button"
+            class="min-h-[44px] px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#6B1D2A] text-[#FAF6EE] active:bg-[#4A121C] hover:bg-[#4A121C] shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+            </svg>
+            <span class="truncate">列印/PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 快速跳轉各房導覽列（手機可橫向滑動） -->
+      <nav aria-label="快速跳轉房別" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-[#B89648]/25">
+        <span class="text-[11px] font-semibold text-[#6E5D55] shrink-0 mr-1">跳轉：</span>
+        <div id="quickNav" class="flex items-center gap-1.5"></div>
+      </nav>
+
+      <!-- 搜尋狀態提示 -->
+      <div id="searchStatus" class="hidden text-xs text-[#6B1D2A] font-medium px-1"></div>
+    </div>
+
+    <!-- 根節點：0 詹昭乾 + 詹何葵 -->
+    <section class="flex flex-col items-center mb-6">
+      <div class="w-full max-w-xl bg-gradient-to-br from-[#6B1D2A] to-[#4A121C] text-[#FAF6EE] rounded-2xl p-5 sm:p-6 shadow-lg border-2 border-[#B89648] text-center relative">
+        <div class="text-xs tracking-[0.2em] text-[#DFC484] font-semibold mb-2">第 0 代 ・ 家族根節點</div>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 font-serif-tc text-xl sm:text-2xl font-bold tracking-wider">
+          <span class="px-3 py-1 rounded-lg bg-white/10 border border-[#DFC484]/40">0 詹昭乾</span>
+          <span class="text-[#DFC484] text-2xl font-sans leading-none">＋</span>
+          <span class="px-3 py-1 rounded-lg bg-white/10 border border-[#DFC484]/40">詹何葵</span>
+        </div>
+      </div>
+      <!-- 往下延伸至九房的垂直導引線 -->
+      <div class="w-0.5 h-8 bg-gradient-to-b from-[#B89648] to-[#B89648]/40"></div>
+      <div class="px-4 py-1 rounded-full bg-[#B89648]/15 border border-[#B89648]/40 text-xs font-medium text-[#6B1D2A] tracking-wider">
+        以下依序為第 1 房至第 9 房（共五代）
+      </div>
+    </section>
+
+    <!-- 主體內容：第 1 房至第 9 房單欄由上至下排列 -->
+    <main id="treeContainer" class="space-y-6"></main>
+
+    <!-- 頁尾圖例與資訊 -->
+    <footer class="mt-10 pt-5 border-t border-[#B89648]/40 text-center text-xs text-[#6E5D55] space-y-1.5">
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <span>圖例：<strong class="text-[#B89648]">＋</strong> 代表配偶</span>
+        <span>・</span>
+        <span>縮排與連線代表下一代子女</span>
+        <span>・</span>
+        <span>點選各房標題可展開 / 收合</span>
+      </div>
+      <p class="text-[#8E7D75]">詹昭乾・詹何葵 家族樹</p>
+    </footer>
+  </div>
+
+  <!-- 手機友善「回到頂部」浮動按鈕（列印時隱藏） -->
+  <button
+    id="backToTopBtn"
+    type="button"
+    aria-label="回到頂部"
+    class="no-print hidden fixed bottom-5 right-4 z-30 w-12 h-12 rounded-full bg-[#6B1D2A] text-[#FAF6EE] border-2 border-[#B89648] shadow-lg flex items-center justify-center active:scale-95 hover:bg-[#4A121C] transition cursor-pointer"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <script>
+    /**
+     * 完整且精確的詹氏家族成員資料（第 1 房至第 9 房）
+     * 欄位說明：
+     * - id: 世代編號（如 "1", "1.1", "2.3.2.1"）
+     * - name: 本人姓名（完整保留中英文與括號）
+     * - spouse: 配偶姓名（若無則不填）
+     * - children: 子女陣列
+     */
+    const FAMILY_DATA = [
+      {
+        id: "1",
+        name: "尹詹雪梅",
+        spouse: "尹國霖",
+        children: [
+          {
+            id: "1.1",
+            name: "尹子寬 Tim Yin",
+            spouse: "鄧怡和 Emily",
+            children: [
+              { id: "1.1.1", name: "尹心儀 Jane", spouse: "Jarie Bolander" },
+              { id: "1.1.2", name: "尹新凱 Eric" }
+            ]
+          },
+          {
+            id: "1.2",
+            name: "尹次雄",
+            spouse: "葉淑靜",
+            children: [
+              { id: "1.2.1", name: "尹新辰 Raymond" },
+              { id: "1.2.2", name: "尹新宇 Richard" }
+            ]
+          },
+          {
+            id: "1.3",
+            name: "尹以平 Frank",
+            spouse: "陳秀蓮 Petty",
+            children: [
+              { id: "1.3.1", name: "尹新瑋 Adam" },
+              { id: "1.3.2", name: "尹新棠 Alan" }
+            ]
+          },
+          {
+            id: "1.4",
+            name: "尹美玲",
+            spouse: "呂毓修",
+            children: [
+              { id: "1.4.1", name: "呂維珊 Louisa" },
+              { id: "1.4.2", name: "呂維真 Jennifer" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "2",
+        name: "詹德琳",
+        spouse: "詹翁玉雪",
+        children: [
+          {
+            id: "2.1",
+            name: "詹益洋 Dennis",
+            spouse: "陳紀代 Kathy",
+            children: [
+              { id: "2.1.1", name: "詹家權 Albert" },
+              { id: "2.1.2", name: "詹前峻 Austin" }
+            ]
+          },
+          {
+            id: "2.2",
+            name: "詹惠芬 Betsy",
+            spouse: "王孫震 Sam",
+            children: [
+              { id: "2.2.1", name: "王浩 Jeremy" },
+              { id: "2.2.2", name: "王敏 Amy" }
+            ]
+          },
+          {
+            id: "2.3",
+            name: "詹文芳 Fang",
+            spouse: "洪代安 Dan",
+            children: [
+              { id: "2.3.1", name: "洪克豪 Bruce" },
+              {
+                id: "2.3.2",
+                name: "洪浚洋 Paul",
+                spouse: "黃郁心",
+                children: [
+                  { id: "2.3.2.1", name: "洪予辰" }
+                ]
+              },
+              { id: "2.3.3", name: "洪佳暄 Tina" }
+            ]
+          },
+          {
+            id: "2.4",
+            name: "詹文雅 Alissa",
+            spouse: "鄭國瑞",
+            children: [
+              { id: "2.4.1", name: "鄭之鈞 Jack" },
+              { id: "2.4.2", name: "鄭之琦 Jimmy" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "3",
+        name: "詹德義",
+        spouse: "詹涂春景",
+        children: [
+          {
+            id: "3.1",
+            name: "詹益隆 Alan",
+            spouse: "張素靜 Annie",
+            children: [
+              { id: "3.1.1", name: "詹前彥 Yen" },
+              { id: "3.1.2", name: "詹昕瑜 Cindy" }
+            ]
+          },
+          {
+            id: "3.2",
+            name: "詹文欣",
+            spouse: "陳進慶",
+            children: [
+              { id: "3.2.1", name: "陳郁婷" }
+            ]
+          },
+          {
+            id: "3.3",
+            name: "詹華欣 Raquel",
+            spouse: "謝培盛"
+          }
+        ]
+      },
+      {
+        id: "4",
+        name: "詹雪蘭 Hsueh-Lan",
+        spouse: "劉得顯 De-Hsien",
+        children: [
+          {
+            id: "4.1",
+            name: "劉翠瑛 Cynthia",
+            spouse: "吳宇光 Jessie",
+            children: [
+              {
+                id: "4.1.1",
+                name: "吳文傑 Chris",
+                spouse: "Ariel Posner",
+                children: [
+                  { id: "4.1.1.1", name: "Max Wu" }
+                ]
+              },
+              {
+                id: "4.1.2",
+                name: "吳文伶 Jacqueline",
+                spouse: "黃智偉 Aaron",
+                children: [
+                  { id: "4.1.2.1", name: "Wesley" },
+                  { id: "4.1.2.2", name: "Lainey" }
+                ]
+              }
+            ]
+          },
+          {
+            id: "4.2",
+            name: "劉翠美 Mei",
+            spouse: "姚嘉麟 Charles"
+          },
+          {
+            id: "4.3",
+            name: "劉翠瑄 Sharon",
+            spouse: "楊心輝 Robert",
+            children: [
+              { id: "4.3.1", name: "楊若婷 Sarah", spouse: "Carly Silverman" },
+              { id: "4.3.2", name: "楊思婷 Katherine" }
+            ]
+          },
+          {
+            id: "4.4",
+            name: "劉安祺 Anchi",
+            spouse: "高瑩璇 Ingrid",
+            children: [
+              { id: "4.4.1", name: "劉可恩 Koanne" },
+              { id: "4.4.2", name: "劉雨恩 Elizabeth" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "5",
+        name: "吳詹雪蓮",
+        spouse: "吳宏謨",
+        children: [
+          {
+            id: "5.1",
+            name: "吳嘉玲 Charlene",
+            spouse: "陳劍源 John",
+            children: [
+              {
+                id: "5.1.1",
+                name: "陳芯德 Emily",
+                spouse: "王榮光 James",
+                children: [
+                  { id: "5.1.1.1", name: "王智勳 Elliot" },
+                  { id: "5.1.1.2", name: "王正勳 Ian" }
+                ]
+              },
+              { id: "5.1.2", name: "陳芳德 Jeanette" }
+            ]
+          },
+          {
+            id: "5.2",
+            name: "吳嘉臻 Charles",
+            spouse: "鄭淑琳 Shirley",
+            children: [
+              { id: "5.2.1", name: "吳祥德 Jakin" },
+              { id: "5.2.2", name: "吳群德 Christian" }
+            ]
+          },
+          {
+            id: "5.3",
+            name: "吳嘉恂（釋嘉音）Michelle (aka Shih Chiayin)"
+          }
+        ]
+      },
+      {
+        id: "6",
+        name: "詹德勝 Teh-sheng",
+        spouse: "詹林麗年 Lillian",
+        children: [
+          {
+            id: "6.1",
+            name: "詹益明 Ming",
+            spouse: "芮斯蒂 Stev",
+            children: [
+              { id: "6.1.1", name: "詹前勇 Joshua" },
+              { id: "6.1.2", name: "詹玫雅 Maia" }
+            ]
+          },
+          {
+            id: "6.2",
+            name: "詹怡和 Irene",
+            spouse: "徐登輝 Daniel",
+            children: [
+              { id: "6.2.1", name: "徐旦𤯵 Naomi" },
+              { id: "6.2.2", name: "徐蕙榮 Vivien" }
+            ]
+          },
+          {
+            id: "6.3",
+            name: "詹益泓 Mark",
+            spouse: "小橋友 Brent",
+            children: [
+              { id: "6.3.1", name: "詹亞美 Olivia" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "7",
+        name: "詹雪蓉 Sharon",
+        spouse: "鍾春堂 Eldon",
+        children: [
+          { id: "7.1", name: "鍾至堯 Wilson" },
+          {
+            id: "7.2",
+            name: "鍾禮安 Leona",
+            children: [
+              { id: "7.2.1", name: "陳怡辰 Flora" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "8",
+        name: "詹美莉 Jennifer",
+        spouse: "劉俊雄 Jack",
+        children: [
+          {
+            id: "8.1",
+            name: "劉文偉 David",
+            spouse: "吳昭雯 Theresa",
+            children: [
+              { id: "8.1.1", name: "劉千瑀 Evelyn" }
+            ]
+          },
+          {
+            id: "8.2",
+            name: "劉文璟 Angela",
+            spouse: "周思忠 Daniel"
+          }
+        ]
+      },
+      {
+        id: "9",
+        name: "詹秀嫦 Susan",
+        spouse: "劉可雄 George",
+        children: [
+          {
+            id: "9.1",
+            name: "劉繼元 Ada",
+            spouse: "陳佩孚 Paul",
+            children: [
+              { id: "9.1.1", name: "陳亨媛 Madeleine" },
+              { id: "9.1.2", name: "陳亨凱 Mason" },
+              { id: "9.1.3", name: "陳亨翔 Miles" }
+            ]
+          },
+          {
+            id: "9.2",
+            name: "劉繼芳 Wendy",
+            spouse: "杭傑瑞 Jered",
+            children: [
+              { id: "9.2.1", name: "劉蕃輝 Lucas" },
+              { id: "9.2.2", name: "劉蕃鵑 Sasha" }
+            ]
+          },
+          {
+            id: "9.3",
+            name: "劉繼玲 Jamie",
+            spouse: "羅仕廉 Leyan",
+            children: [
+              { id: "9.3.1", name: "羅雲楓 Franklin" },
+              { id: "9.3.2", name: "羅妤立 Skylar" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /**
+     * 安全跳脫 HTML 字元，避免特殊符號影響畫面
+     */
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /**
+     * 依據搜尋關鍵字將匹配文字加上 <mark> 高亮
+     */
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(`(${escapedQuery})`, "gi");
+      return safe.replace(regex, '<mark class="search-hit">$1</mark>');
+    }
+
+    /**
+     * 檢查節點或其子孫是否包含搜尋關鍵字
+     */
+    function nodeMatchesQuery(node, query) {
+      if (!query) return true;
+      const q = query.toLowerCase();
+      const selfHit =
+        node.name.toLowerCase().includes(q) ||
+        (node.spouse && node.spouse.toLowerCase().includes(q)) ||
+        node.id.toLowerCase().includes(q);
+      if (selfHit) return true;
+      if (node.children) {
+        return node.children.some(child => nodeMatchesQuery(child, q));
+      }
+      return false;
+    }
+
+    /**
+     * 計算單一房別的總人數（含配偶）
+     */
+    function countMembers(node) {
+      let total = 1 + (node.spouse ? 1 : 0);
+      if (node.children) {
+        for (const child of node.children) {
+          total += countMembers(child);
+        }
+      }
+      return total;
+    }
+
+    /**
+     * 計算單一節點樹中符合關鍵字的次數
+     */
+    function countHits(node, query) {
+      if (!query) return 0;
+      const q = query.toLowerCase();
+      let hits = 0;
+      if (node.name.toLowerCase().includes(q)) hits++;
+      if (node.spouse && node.spouse.toLowerCase().includes(q)) hits++;
+      if (node.children) {
+        for (const child of node.children) {
+          hits += countHits(child, q);
+        }
+      }
+      return hits;
+    }
+
+    /**
+     * 遞迴渲染子女節點 HTML
+     */
+    function renderChildren(children, level, query) {
+      if (!children || children.length === 0) return "";
+
+      const levelStyles = {
+        2: "bg-[#FAF6EE] border-[#B89648]/45 text-[15px] font-semibold",
+        3: "bg-white border-[#D9C7A3] text-[14px] font-medium",
+        4: "bg-[#F9F5EC] border-[#E2D4B7] text-[13.5px] font-normal"
+      };
+      const badgeStyles = {
+        2: "bg-[#6B1D2A] text-[#FAF6EE]",
+        3: "bg-[#B89648]/20 text-[#5C4415] border border-[#B89648]/40",
+        4: "bg-[#6E5D55]/15 text-[#4A3D37]"
+      };
+
+      const items = children.map(child => {
+        const cardStyle = levelStyles[level] || levelStyles[4];
+        const badgeStyle = badgeStyles[level] || badgeStyles[4];
+        const spouseHtml = child.spouse
+          ? `<span class="inline-flex flex-wrap items-center gap-1 text-[#5C4D46] font-normal max-w-full">
+               <span class="text-[#B89648] font-bold">＋</span>
+               <span class="break-words">${highlightText(child.spouse, query)}</span>
+             </span>`
+          : "";
+
+        return `
+          <div class="tree-node pt-2.5 min-w-0">
+            <div class="inline-flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-2 gap-y-0.5 max-w-full px-2.5 sm:px-3 py-1.5 rounded-xl border ${cardStyle} shadow-xs break-words">
+              <div class="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 max-w-full">
+                <span class="text-[10.5px] sm:text-[11px] font-mono px-1.5 py-0.5 rounded-md shrink-0 ${badgeStyle}">${escapeHtml(child.id)}</span>
+                <span class="text-[#2C221E] break-words">${highlightText(child.name, query)}</span>
+              </div>
+              ${spouseHtml}
+            </div>
+            ${renderChildren(child.children, level + 1, query)}
+          </div>
+        `;
+      }).join("");
+
+      return `<div class="tree-children">${items}</div>`;
+    }
+
+    /**
+     * 渲染橫向可滑動的「1～9 房快速跳轉」導覽列
+     */
+    function renderQuickNav() {
+      const quickNav = document.getElementById("quickNav");
+      if (!quickNav) return;
+      quickNav.innerHTML = FAMILY_DATA.map(branch => `
+        <a
+          href="#branch-${branch.id}"
+          data-jump="${branch.id}"
+          class="min-h-[34px] px-3 py-1 inline-flex items-center justify-center rounded-full text-xs font-semibold bg-[#FAF6EE] text-[#6B1D2A] border border-[#B89648]/45 whitespace-nowrap shrink-0 active:bg-[#6B1D2A] active:text-[#FAF6EE] hover:bg-[#B89648]/20 transition"
+        >
+          第${branch.id}房
+        </a>
+      `).join("");
+
+      quickNav.querySelectorAll("a[data-jump]").forEach(link => {
+        link.addEventListener("click", () => {
+          const id = link.getAttribute("data-jump");
+          const card = document.getElementById(`branch-${id}`);
+          if (card) {
+            card.classList.remove("collapsed");
+          }
+        });
+      });
+    }
+
+    /**
+     * 渲染整個家族樹（第 1 房至第 9 房）
+     */
+    function renderTree(query = "") {
+      const container = document.getElementById("treeContainer");
+      const statusEl = document.getElementById("searchStatus");
+      let totalHits = 0;
+      let matchedBranches = 0;
+
+      container.innerHTML = FAMILY_DATA.map(branch => {
+        const isMatched = nodeMatchesQuery(branch, query);
+        const branchHits = countHits(branch, query);
+        if (isMatched) matchedBranches++;
+        totalHits += branchHits;
+
+        const memberCount = countMembers(branch);
+        const hiddenClass = query && !isMatched ? "filtered-out" : "";
+        const spouseHtml = branch.spouse
+          ? `<span class="text-[#DFC484] mx-1 font-sans font-bold">＋</span>
+             <span class="text-[#FAF6EE]/95 font-medium break-words">${highlightText(branch.spouse, query)}</span>`
+          : "";
+
+        return `
+          <article id="branch-${branch.id}" class="branch-card ${hiddenClass} bg-[#FFFDF9] border border-[#B89648]/45 border-t-4 border-t-[#6B1D2A] rounded-2xl shadow-sm overflow-hidden" data-branch="${branch.id}">
+            <!-- 房別標題列（可點擊展開/收合，>= 44px 觸控高度） -->
+            <button
+              type="button"
+              class="branch-toggle w-full min-h-[54px] text-left bg-gradient-to-r from-[#6B1D2A] to-[#7F2434] text-[#FAF6EE] px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2.5 cursor-pointer hover:brightness-105 transition"
+            >
+              <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-serif-tc text-base sm:text-xl font-bold tracking-wide min-w-0">
+                <span class="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#B89648] text-[#2C221E] font-sans text-xs sm:text-sm font-bold shrink-0">
+                  ${branch.id}
+                </span>
+                <span class="break-words">${highlightText(branch.name, query)}</span>
+                ${spouseHtml}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-full bg-white/10 text-[#DFC484] border border-[#DFC484]/30">
+                  第 ${branch.id} 房・${memberCount} 位
+                </span>
+                <svg class="chevron-icon w-5 h-5 text-[#DFC484] transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </button>
+
+            <!-- 子女樹狀內容區 -->
+            <div class="branch-body px-2 sm:px-6 py-3 sm:py-4 pb-4 sm:pb-5 overflow-x-hidden">
+              ${renderChildren(branch.children, 2, query)}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // 綁定各房標題的展開/收合點擊事件
+      document.querySelectorAll(".branch-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          btn.closest(".branch-card").classList.toggle("collapsed");
+        });
+      });
+
+      // 更新搜尋狀態提示
+      if (query) {
+        statusEl.classList.remove("hidden");
+        if (totalHits > 0) {
+          statusEl.textContent = `找到 ${totalHits} 筆符合「${query}」的成員姓名（分佈於 ${matchedBranches} 房）`;
+        } else {
+          statusEl.textContent = `找不到符合「${query}」的成員姓名，請嘗試其他關鍵字。`;
+        }
+      } else {
+        statusEl.classList.add("hidden");
+        statusEl.textContent = "";
+      }
+    }
+
+    // 互動控制初始化
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const expandAllBtn = document.getElementById("expandAllBtn");
+    const collapseAllBtn = document.getElementById("collapseAllBtn");
+    const printBtn = document.getElementById("printBtn");
+
+    searchInput.addEventListener("input", e => {
+      const val = e.target.value.trim();
+      clearSearchBtn.classList.toggle("hidden", !val);
+      renderTree(val);
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      renderTree("");
+      searchInput.focus();
+    });
+
+    expandAllBtn.addEventListener("click", () => {
+      document.querySelectorAll(".branch-card").forEach(card => {
+        card.classList.remove("collapsed");
+      });
+    });
+
+    collapseAllBtn.addEventListener("click", () => {
+      document.querySelectorAll(".branch-card").forEach(card => {
+        card.classList.add("collapsed");
+      });
+    });
+
+    printBtn.addEventListener("click", () => {
+      window.print();
+    });
+
+    // 回到頂部按鈕顯示與點擊行為
+    const backToTopBtn = document.getElementById("backToTopBtn");
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 360) {
+        backToTopBtn.classList.remove("hidden");
+      } else {
+        backToTopBtn.classList.add("hidden");
+      }
+    }, { passive: true });
+
+    backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // 初次載入渲染導覽列與完整家族樹
+    renderQuickNav();
+    renderTree("");
+  </script>
+</body>
+</html>
